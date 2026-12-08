@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Meu Progresso</title>
+<meta name="claude:search" content="Aplicativo pessoal de acompanhamento diário em ciclos de sete dias, com registro, calendário semanal, indicadores, histórico e backup. Visual escuro Midnight Aurora, feito para celular.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Progresso">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#0B1020;--card:#151D35;--vio:#8057E8;--mint:#42D6C3;--ora:#F2A65A;--tx:#F1F3FA;--mut:#8D96B5;--bd:rgba(255,255,255,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1e1b4b 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding-bottom:84px}
+h1,h2,h3,.num{font-family:Manrope,Inter,sans-serif;margin:0}
+main{max-width:520px;margin:0 auto;padding:18px 16px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,rgba(21,29,53,.95),rgba(21,29,53,.7));border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px 8px;text-align:center}
+.stat .num{font-size:26px;font-weight:800}.stat small{display:block;color:var(--mut);font-size:11px;line-height:1.25;margin-top:2px}
+.btn{width:100%;border:0;border-radius:16px;padding:15px;font:600 16px Inter,sans-serif;color:#fff;background:linear-gradient(135deg,#5b3fd0,var(--vio));box-shadow:0 8px 22px rgba(128,87,232,.35);cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn.sec{background:var(--card);border:1px solid var(--bd);box-shadow:none}.btn.sm{padding:10px;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:14px;padding:8px 0;text-align:center;color:var(--tx);font:inherit;cursor:pointer}
+.day.today{border-color:var(--vio)}.day b{display:block;font:700 15px Manrope}.day span{font-size:10px;color:var(--mut)}
+.dots{display:flex;flex-direction:column;gap:3px;align-items:center;margin-top:6px}
+.dot{width:18px;height:13px;border-radius:7px;font:700 8px/13px Inter;color:#0B1020;text-align:center}
+.ok{background:var(--mint)}.bad{background:var(--ora)}.pend{background:transparent;border:1px dashed var(--mut);color:var(--mut)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:70px;padding:11px 8px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.03);color:var(--tx);font:500 14px Inter;cursor:pointer;transition:.15s}
+.seg button.on{background:rgba(128,87,232,.25);border-color:var(--vio)}
+label.l{display:block;font-weight:600;margin:16px 0 8px}
+textarea,input,select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:14px;color:var(--tx);padding:12px;font:14px Inter}
+textarea{min-height:80px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,16,32,.92);backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font:500 10px Inter;padding:4px 8px;cursor:pointer}
+nav button.on{color:var(--mint)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}.bar{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bar i{display:block;background:linear-gradient(var(--vio),var(--mint));border-radius:8px 8px 3px 3px;margin-bottom:4px;transform-origin:bottom;animation:grow .7s ease}
+@keyframes grow{from{transform:scaleY(0)}}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.ring .t{stroke:rgba(255,255,255,.07)}.ring .v{stroke:url(#g);transition:stroke-dashoffset 1s ease}
+.ov{position:fixed;inset:0;background:rgba(5,8,18,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:24px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:22px;max-width:360px;width:100%;text-align:center;animation:in .25s}
+.chk{width:64px;height:64px;border-radius:50%;background:var(--mint);color:#0B1020;font-size:34px;line-height:64px;margin:0 auto 12px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.chip{display:inline-block;background:rgba(128,87,232,.2);border-radius:10px;padding:2px 9px;font-size:12px;margin:2px 3px 2px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8057E8"/><stop offset="1" stop-color="#42D6C3"/></linearGradient></defs></svg>
+<div id="app"></div>
+<nav id="nav"></nav><div id="modal"></div>
+<script>
+var KEY='meuprogresso_v1',FIRST='2026-12-08',$=function(s){return document.querySelector(s)};
+var DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+var TRIG=['Tédio','Curiosidade','Solidão','Redes sociais','Excitação espontânea','Ansiedade ou estresse','Outros'];
+function pad(n){return(n<10?'0':'')+n}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function add(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ds(d)}
+function diff(a,b){return Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8)))/864e5)}
+function fm(s){return s.slice(8)+'/'+s.slice(5,7)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function today(){return ds(new Date())}
+function valid(d){
+  if(!d||typeof d!=='object'||d.v!==1||!/^\d{4}-\d\d-\d\d$/.test(d.start)||!(d.goal>=1&&d.goal<=7)||!d.entries||typeof d.entries!=='object')return false;
+  for(var k in d.entries){var e=d.entries[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<d.start||typeof e.m!=='boolean'||typeof e.p!=='boolean'||typeof e.c!=='boolean')return false}
+  return true}
+var warn=false;
+function migrate(d){if(d&&typeof d==='object'&&d.v===1&&(!d.strategies||typeof d.strategies!=='object'||!Array.isArray(d.strategies.custom)||!d.strategies.used||typeof d.strategies.used!=='object'))d.strategies={custom:[],used:{}};if(d&&d.v===1&&d.entries&&typeof d.entries==='object'&&!Object.keys(d.entries).length&&d.start!==FIRST)d.start=FIRST;return d}
+function load(){var ks=[KEY,KEY+'_bak'];for(var i=0;i<2;i++){try{var r=localStorage.getItem(ks[i]);if(r){var d=migrate(JSON.parse(r));if(valid(d))return d}}catch(e){warn=true}}
+  return{v:1,start:FIRST,goal:2,entries:{},strategies:{custom:[],used:{}}}}
+var S=load();
+function save(){try{var o=localStorage.getItem(KEY),n=JSON.stringify(S);if(o&&o!==n)localStorage.setItem(KEY+'_bak',o);localStorage.setItem(KEY,n);warn=false}catch(e){warn=true}}
+save();
+/* cálculos */
+function days(){var t=today(),a=[],n=diff(S.start,t);for(var i=0;i<=n;i++)a.push(add(S.start,i));return a}
+function streaks(list){var t=today(),run=0,max=0;
+  list.forEach(function(d){var e=S.entries[d];
+    if(e&&e.m===false){run++;if(run>max)max=run}else if(!e&&d===t){}else run=0});
+  return{cur:run,max:max}}
+function count(list,f){return list.filter(function(d){var e=S.entries[d];return e&&f(e)}).length}
+function cycleStart(i){return add(S.start,i*7)}
+function cycleIdx(){return Math.max(0,Math.floor(diff(S.start,today())/7))}
+/* UI */
+var tab='home',F=null;
+var ICON={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',reg:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+var NAV=[['home','Início'],['reg','Registro'],['prog','Progresso'],['hist','Histórico'],['cfg','Ajustes']];
+/* Para criar uma tela nova: função da tela + entrada em SCREENS, NAV e ICON */
+var SCREENS={home:home,reg:reg,prog:prog,hist:hist,cfg:cfg,strat:strat};
+var BASE=[['s1','Adiar a decisão por 15 minutos','Espere 15 minutos antes de decidir. A vontade costuma diminuir nesse tempo.'],['s2','Fazer uma atividade alternativa','Quando estiver entediado: caminhar, ouvir música, falar com alguém, treinar.'],['s3','Identificar o que provocou a vontade','Perceber o gatilho ajuda a entender o padrão, sem se cobrar.'],['s4','Evitar procurar estímulos sexuais','Não buscar intencionalmente conteúdo ou situações que despertem a vontade.']];
+function go(t,date){tab=t;if(t==='reg')openForm(date||today());render();window.scrollTo(0,0)}
+function renderNav(){$('#nav').innerHTML=NAV.map(function(n){return'<button class="'+(tab===n[0]?'on':'')+'" data-go="'+n[0]+'"><svg viewBox="0 0 24 24">'+ICON[n[0]]+'</svg>'+n[1]+'</button>'}).join('')}
+function ring(p,val,lbl){var r=42,c=2*Math.PI*r;return'<svg class="ring" width="110" height="110" viewBox="0 0 110 110"><circle class="t" cx="55" cy="55" r="'+r+'"/><circle class="v" cx="55" cy="55" r="'+r+'" transform="rotate(-90 55 55)" stroke-dasharray="'+c+'" stroke-dashoffset="'+c+'" data-off="'+c*(1-p)+'"/><text x="55" y="53" text-anchor="middle" fill="#F1F3FA" font-family="Manrope" font-weight="800" font-size="22">'+val+'</text><text x="55" y="70" text-anchor="middle" fill="#8D96B5" font-size="10">'+lbl+'</text></svg>'}
+function dot(e,k,L,bad){if(!e)return'<div class="dot pend">'+L+'</div>';return'<div class="dot '+(e[k]===bad?'bad':'ok')+'">'+L+'</div>'}
+function calendar(cs){var t=today(),h='<div class="cal">';
+  for(var i=0;i<7;i++){var d=add(cs,i),e=S.entries[d],fut=d>t;
+    h+='<button class="day'+(d===t?' today':'')+'" '+(fut?'disabled style="opacity:.4"':'data-reg="'+d+'"')+'><span>'+DN[pd(d).getDay()]+'</span><b>'+d.slice(8)+'</b><div class="dots">'+(fut?'':dot(e,'m','M',true)+dot(e,'p','P',true)+dot(e,'c','C',true))+'</div></button>'}
+  return h+'</div><div class="mut" style="margin-top:10px">M masturbação · P pornografia assistida · C contato com conteúdo explícito. Verde: sem ocorrência · laranja: ocorreu · tracejado: sem registro.</div>'}
+var MSG=['Cada dia registrado já é um passo. Sem pressa.','Observar os padrões é o que ajuda a mudar.','Um deslize não apaga o que você já construiu.','Seguir com calma também é progresso.'];
+function home(){
+  var L=days(),ci=cycleIdx(),cs=cycleStart(ci),ce=add(cs,6),dn=Math.max(0,diff(cs,today())+1),st=streaks(L),pre=today()<S.start;
+  var reg=0;for(var i=0;i<7;i++)if(S.entries[add(cs,i)])reg++;
+  var hr=new Date().getHours(),g=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+  var last=Object.keys(S.entries).sort().reverse().slice(0,3);
+  var h='<div class="mut">'+g+'</div><h1 style="font-size:28px;margin-bottom:14px">Meu Progresso</h1>';
+  h+='<div class="card row sp"><div><div class="mut">Semana '+(ci+1)+'</div><h3>'+fm(cs)+' – '+fm(ce)+'</h3><div class="mut">'+(pre?'Começa em '+fm(S.start):'Dia '+dn+' de 7')+'</div><div class="mut" style="margin-top:8px">'+reg+' de 7 dias registrados</div></div>'+ring(reg/7,reg+'/7','registros')+'</div>';
+  h+='<div class="grid3"><div class="stat"><div class="num" style="color:var(--mint)">'+count(L,function(e){return!e.p})+'</div><small>dias sem pornografia</small></div><div class="stat"><div class="num" style="color:var(--mint)">'+count(L,function(e){return!e.m})+'</div><small>dias sem masturbação</small></div><div class="stat"><div class="num" style="color:var(--vio)">'+st.max+'</div><small>maior sequência</small></div></div>';
+  h+='<div class="card"><div class="row sp" style="margin-bottom:12px"><b>Esta semana</b><span class="mut">Meta: '+S.goal+' dias seguidos · atual: '+st.cur+'</span></div>'+calendar(cs)+'</div>';
+  h+=pre?'<button class="btn sec" disabled style="margin-bottom:14px;opacity:.6">O registro abre em '+fm(S.start)+'</button>':'<button class="btn" data-reg="'+today()+'" style="margin-bottom:14px">'+(S.entries[today()]?'Editar registro de hoje':'Registrar hoje')+'</button>';
+  h+='<button class="btn sec sm" data-go="strat" style="margin-bottom:14px">Minhas estratégias</button>';
+  if(last.length)h+='<div class="card"><b>Últimas atividades</b>'+last.map(function(d){var e=S.entries[d];return'<div class="row sp mut" style="margin-top:8px"><span>'+fm(d)+'</span><span>M '+(e.m?'sim':'não')+' · P '+(e.p?'sim':'não')+' · C '+(e.c?'sim':'não')+'</span></div>'}).join('')+'</div>';
+  return h+'<p class="mut" style="text-align:center">'+MSG[pd(today()).getDate()%MSG.length]+'</p>'}
+/* registro */
+function openForm(d){var e=S.entries[d];F=e?JSON.parse(JSON.stringify(e)):{m:null,p:null,c:null,int:'',trig:[],stop:'',obs:''};F.date=d;F.trig=F.trig||[]}
+function seg(k,opts){return'<div class="seg">'+opts.map(function(o){var v=o[0];return'<button data-k="'+k+'" data-v="'+v+'" class="'+(F[k]===v?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div>'}
+var YN=[[true,'Sim'],[false,'Não']];
+function reg(){if(today()<S.start)return'<h2 style="font-size:24px">Registro diário</h2><div class="card" style="margin-top:14px">O registro abre em '+fm(S.start)+', quando a primeira semana começa ('+fm(S.start)+' a '+fm(add(S.start,6))+').</div>';
+  var h='<h2 style="font-size:24px">Registro diário</h2><div class="mut" style="margin-bottom:6px">Leva menos de um minuto. Só os três primeiros campos são necessários.</div>';
+  h+='<label class="l">Data</label><input type="date" id="fdate" value="'+F.date+'" min="'+S.start+'" max="'+today()+'">';
+  h+='<label class="l">Masturbação</label>'+seg('m',YN);
+  h+='<label class="l">Pornografia assistida <span class="mut">(consumo intencional, mesmo que breve)</span></label>'+seg('p',YN);
+  h+='<label class="l">Contato com conteúdo sexual explícito <span class="mut">(independe do consumo; exposição acidental não conta como consumo)</span></label>'+seg('c',YN);
+  h+='<label class="l">Intensidade da vontade</label>'+seg('int',[['leve','Leve'],['moderada','Moderada'],['forte','Forte']]);
+  h+='<label class="l">Possíveis gatilhos</label><div class="seg">'+TRIG.map(function(t){return'<button data-trig="'+esc(t)+'" class="'+(F.trig.indexOf(t)>-1?'on':'')+'">'+t+'</button>'}).join('')+'</div>';
+  h+='<label class="l">Consegui interromper o impulso?</label>'+seg('stop',[['sim','Sim'],['nao','Não'],['na','Não se aplica']]);
+  h+='<label class="l">Observações</label><textarea id="fobs" placeholder="Opcional">'+esc(F.obs)+'</textarea>';
+  return h+'<button class="btn" id="fsave" style="margin-top:18px">Salvar registro</button><div id="ferr" class="mut" style="color:var(--ora);margin-top:8px;text-align:center"></div>'}
+function saveForm(){
+  if(F.m===null||F.p===null||F.c===null){$('#ferr').textContent='Responda os três primeiros campos para salvar.';return}
+  var e={m:F.m,p:F.p,c:F.c,int:F.int||'',trig:F.trig,stop:F.stop||'',obs:(F.obs||'').slice(0,1000)};
+  S.entries[F.date]=e;save();
+  $('#modal').innerHTML='<div class="ov"><div class="box"><div class="chk">✓</div><h3>Registro salvo</h3><p class="mut">Obrigado por registrar com honestidade.</p></div></div>';
+  setTimeout(function(){$('#modal').innerHTML='';go('home')},1100)}
+/* progresso */
+function prog(){
+  var L=days(),n=cycleIdx()+1,h='<h2 style="font-size:24px;margin-bottom:14px">Meu progresso</h2>',st=streaks(L);
+  h+='<div class="grid3"><div class="stat"><div class="num">'+count(L,function(e){return!e.m})+'</div><small>dias sem masturbação</small></div><div class="stat"><div class="num">'+st.max+'</div><small>maior sequência</small></div><div class="stat"><div class="num">'+count(L,function(e){return!e.p})+'</div><small>dias sem pornografia</small></div></div>';
+  h+='<div class="grid3"><div class="stat"><div class="num" style="color:var(--ora)">'+count(L,function(e){return e.p})+'</div><small>com consumo intencional</small></div><div class="stat"><div class="num" style="color:var(--ora)">'+count(L,function(e){return e.c})+'</div><small>com contato explícito</small></div><div class="stat"><div class="num">'+count(L,function(){return true})+'</div><small>dias registrados</small></div></div>';
+  var bars='',mx=7;
+  for(var i=Math.max(0,n-6);i<n;i++){var c=0;for(var j=0;j<7;j++){var e=S.entries[add(cycleStart(i),j)];if(e&&!e.m)c++}
+    bars+='<div class="bar"><i style="height:'+Math.max(4,c/mx*90)+'px"></i>'+c+'<br>S'+(i+1)+'</div>'}
+  h+='<div class="card"><b>Comparação entre semanas</b><div class="mut" style="margin-bottom:10px">Dias sem masturbação por semana (só dias registrados)</div><div class="bars">'+bars+'</div></div>';
+  var tc={},hit=0,tot=0;
+  L.forEach(function(d){var e=S.entries[d];if(!e)return;(e.trig||[]).forEach(function(t){tc[t]=(tc[t]||0)+1});if(e.stop==='sim')hit++;if(e.stop==='nao')tot++});
+  var keys=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]});
+  h+='<div class="card"><b>Principais gatilhos</b><div style="margin-top:8px">'+(keys.length?keys.map(function(k){return'<span class="chip">'+esc(k)+' · '+tc[k]+'</span>'}).join(''):'<span class="mut">Ainda não há gatilhos registrados.</span>')+'</div></div>';
+  h+='<div class="card"><b>Impulsos</b><div class="mut" style="margin-top:6px">Consegui interromper: '+hit+' · Não consegui: '+tot+'</div></div>';
+  var nm={},hc={},U=S.strategies.used;BASE.forEach(function(s){nm[s[0]]=s[1]});S.strategies.custom.forEach(function(c){if(c&&c.t)nm[c.id]=c.t});
+  Object.keys(U).forEach(function(d){for(var k in U[d])if(U[d][k]==='h')hc[k]=(hc[k]||0)+1});
+  var hk=Object.keys(hc).filter(function(k){return nm[k]}).sort(function(a,b){return hc[b]-hc[a]});
+  h+='<div class="card"><b>Estratégias que funcionaram</b><div style="margin-top:8px">'+(hk.length?hk.map(function(k){return'<span class="chip">'+esc(nm[k])+' · '+hc[k]+'</span>'}).join(''):'<span class="mut">Marque em “Minhas estratégias” as que ajudarem.</span>')+'</div><button class="btn sec sm" data-go="strat" style="margin-top:10px">Abrir estratégias</button></div>';
+  return h}
+/* histórico */
+function hist(){
+  var h='<h2 style="font-size:24px;margin-bottom:14px">Histórico</h2><div class="card">',n=cycleIdx()+1,t=today();
+  for(var i=n-1;i>=0;i--){var cs=cycleStart(i),rows='',r=0,sm=0,sp=0,run=0,best=0;
+    for(var j=0;j<7;j++){var d=add(cs,j);if(d>t)break;var e=S.entries[d];
+      if(e){r++;if(!e.m){sm++;run++;best=Math.max(best,run)}else run=0;if(!e.p)sp++;
+        rows+='<div style="margin:8px 0"><b>'+DN[pd(d).getDay()]+' '+fm(d)+'</b> — M '+(e.m?'sim':'não')+' · P '+(e.p?'sim':'não')+' · C '+(e.c?'sim':'não')+(e.int?' · vontade '+e.int:'')+'<br>'+(e.trig||[]).map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join('')+(e.obs?'<div class="mut">'+esc(e.obs)+'</div>':'')+'</div>'}
+      else{run=0;rows+='<div class="mut" style="margin:8px 0">'+DN[pd(d).getDay()]+' '+fm(d)+' — sem registro (pendente)</div>'}}
+    h+='<details'+(i===n-1?' open':'')+'><summary>Semana '+(i+1)+' · '+fm(cs)+' – '+fm(add(cs,6))+'</summary><div class="mut">'+r+' registros · '+sm+' sem masturbação · '+sp+' sem pornografia · meta '+(best>=S.goal?'atingida':'não atingida')+'</div>'+rows+(r?'<button class="btn sec sm" data-reg="'+cs+'" style="display:none"></button>':'')+'</details>'}
+  return h+'</div>'}
+function strat(){var T=today(),pre=T<S.start,u=S.strategies.used,cnt={},all=BASE.concat(S.strategies.custom.filter(function(c){return c&&typeof c.t==='string'}).map(function(c){return[c.id,c.t,'Estratégia pessoal',1]}));
+  Object.keys(u).forEach(function(d){for(var k in u[d]){var c=cnt[k]=cnt[k]||{u:0,h:0};c.u++;if(u[d][k]==='h')c.h++}});
+  var h='<div class="row sp" style="margin-bottom:6px"><h2 style="font-size:24px">Minhas estratégias</h2><button class="btn sec sm" data-go="home" style="width:auto;padding:8px 14px">Voltar</button></div><p class="mut" style="margin-top:0">Apoios para quando a vontade aparecer. Nenhuma é obrigação: use o que fizer sentido para você.</p>';
+  if(pre)h+='<div class="card">Você poderá marcar as estratégias a partir de '+fm(S.start)+'.</div>';
+  all.forEach(function(s){var cur=(u[T]||{})[s[0]],c=cnt[s[0]]||{u:0,h:0},id=esc(s[0]);
+    h+='<div class="card"><div class="row sp"><b>'+esc(s[1])+'</b>'+(s[3]?'<button data-delst="'+id+'" style="background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer">×</button>':'')+'</div><div class="mut" style="margin:4px 0 10px">'+esc(s[2])+'</div>'+(pre?'':'<div class="seg"><button data-st="'+id+'" data-mode="u" class="'+(cur?'on':'')+'">Usei hoje</button><button data-st="'+id+'" data-mode="h" class="'+(cur==='h'?'on':'')+'">Me ajudou</button></div>')+'<div class="mut" style="margin-top:8px">Usada '+c.u+'x · ajudou '+c.h+'x</div></div>'});
+  h+='<div class="card"><b>Adicionar estratégia pessoal</b><input id="newst" maxlength="80" placeholder="Ex.: sair para caminhar" style="margin:10px 0"><button class="btn sm" id="addst">Adicionar</button></div>';
+  return h}
+/* ajustes */
+function cfg(){
+  var h='<h2 style="font-size:24px;margin-bottom:14px">Ajustes e backup</h2>';
+  if(warn)h+='<div class="card" style="border-color:var(--ora)">Não consegui salvar no navegador. Faça um backup agora para não perder nada.</div>';
+  h+='<div class="card"><b>Meta</b><div class="mut" style="margin:4px 0 10px">Dias consecutivos sem masturbação. A meta não muda sozinha; só com a sua confirmação.</div><div class="row"><select id="goal">'+[1,2,3,4,5,6,7].map(function(n){return'<option'+(n===S.goal?' selected':'')+'>'+n+'</option>'}).join('')+'</select><button class="btn sm" id="setgoal" style="width:auto;padding:12px 18px">Alterar</button></div><div class="mut" style="margin-top:10px">Ciclos de 7 dias, começando em '+fm(S.start)+'/'+S.start.slice(0,4)+'. Os ciclos seguem em sequência e nada é apagado.</div></div>';
+  h+='<div class="card"><b>Exportar backup</b><div class="mut" style="margin:4px 0 10px">Copie o código e guarde numa nota ou mande para você mesmo.</div><textarea id="exp" readonly>'+esc(JSON.stringify(S))+'</textarea><button class="btn sm" id="cp" style="margin-top:10px">Copiar código</button></div>';
+  h+='<div class="card"><b>Importar backup</b><div class="mut" style="margin:4px 0 10px">Cole o código. Ele é validado antes e seus dados atuais ficam guardados como cópia de segurança.</div><textarea id="imp" placeholder="Cole aqui"></textarea><button class="btn sec sm" id="doimp" style="margin-top:10px">Validar e importar</button><div id="imsg" class="mut" style="margin-top:8px"></div></div>';
+  h+='<div class="card"><b>Apagar tudo</b><div class="mut" style="margin:4px 0 10px">Remove todos os registros deste aparelho.</div><button class="btn sec sm" id="wipe" style="color:var(--ora)">Apagar todos os dados</button></div>';
+  return h+'<p class="mut" style="text-align:center">Meu Progresso · versão 1 · tema Midnight Aurora</p>'}
+function ask(msg,fn){$('#modal').innerHTML='<div class="ov"><div class="box"><p>'+msg+'</p><div class="row"><button class="btn sec sm" id="no">Cancelar</button><button class="btn sm" id="yes">Confirmar</button></div></div></div>';
+  $('#no').onclick=function(){$('#modal').innerHTML=''};$('#yes').onclick=function(){$('#modal').innerHTML='';fn()}}
+function render(){
+  renderNav();var v=(SCREENS[tab]||home)();
+  $('#app').innerHTML='<main>'+v+'</main>';
+  var r=document.querySelectorAll('.ring .v');if(r.length)requestAnimationFrame(function(){requestAnimationFrame(function(){r.forEach(function(c){c.style.strokeDashoffset=c.dataset.off})})})}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.go)return go(t.dataset.go);
+  if(t.dataset.reg)return go('reg',t.dataset.reg);
+  if(t.dataset.k){var k=t.dataset.k,v=t.dataset.v;F[k]=(v==='true'?true:v==='false'?false:v);t.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===t)});return}
+  if(t.dataset.trig){var i=F.trig.indexOf(t.dataset.trig);if(i>-1)F.trig.splice(i,1);else F.trig.push(t.dataset.trig);t.classList.toggle('on');return}
+  if(t.dataset.st){var T=today();if(T<S.start)return;var u=S.strategies.used;u[T]=u[T]||{};var cu=u[T][t.dataset.st];if(t.dataset.mode==='u'){if(cu)delete u[T][t.dataset.st];else u[T][t.dataset.st]='u'}else u[T][t.dataset.st]=cu==='h'?'u':'h';if(!Object.keys(u[T]).length)delete u[T];save();var y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(t.id==='addst'){var nv=$('#newst').value.trim();if(!nv)return;S.strategies.custom.push({id:'c'+Date.now(),t:nv.slice(0,80)});save();render();return}
+  if(t.dataset.delst){var did=t.dataset.delst;ask('Remover esta estratégia da lista? Os registros de uso dela continuam guardados.',function(){S.strategies.custom=S.strategies.custom.filter(function(c){return c.id!==did});save();render()});return}
+  if(t.id==='fsave')return saveForm();
+  if(t.id==='setgoal'){var g=+$('#goal').value;if(g!==S.goal)ask('Alterar a meta para '+g+' dias consecutivos?',function(){S.goal=g;save();render()});return}
+  if(t.id==='cp'){var x=$('#exp');x.select();try{navigator.clipboard.writeText(x.value).then(function(){t.textContent='Copiado ✓'},function(){document.execCommand('copy');t.textContent='Copiado ✓'})}catch(e){try{document.execCommand('copy');t.textContent='Copiado ✓'}catch(e2){}}return}
+  if(t.id==='doimp'){var m=$('#imsg'),d;try{d=JSON.parse($('#imp').value.trim())}catch(e){m.textContent='Código inválido: não consegui ler.';return}
+    d=migrate(d);if(!valid(d)){m.textContent='Código inválido: a estrutura não bate com um backup do Meu Progresso.';return}
+    ask('Substituir os dados atuais por este backup ('+Object.keys(d.entries).length+' registros)? Uma cópia dos dados atuais será guardada.',function(){try{localStorage.setItem(KEY+'_prev',JSON.stringify(S))}catch(e){}S=d;save();go('home')});return}
+  if(t.id==='wipe')return ask('Apagar todos os registros? Exporte um backup antes se quiser guardar.',function(){try{localStorage.setItem(KEY+'_prev',JSON.stringify(S))}catch(e){}S={v:1,start:FIRST,goal:2,entries:{},strategies:{custom:[],used:{}}};save();go('home')})});
+document.addEventListener('input',function(ev){if(ev.target.id==='fobs')F.obs=ev.target.value});
+document.addEventListener('change',function(ev){if(ev.target.id==='fdate'&&ev.target.value){openForm(ev.target.value);render()}});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script></body></html>
